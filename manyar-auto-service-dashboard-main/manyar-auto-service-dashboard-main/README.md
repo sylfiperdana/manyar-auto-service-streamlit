@@ -1,6 +1,6 @@
 # Manyar Auto Service — Business Intelligence Dashboard
 
-Dashboard Streamlit untuk proyek Statistika Terapan MIF1607, studi kasus CV. Manyar Auto Service.
+Dashboard Streamlit untuk proyek, studi kasus CV. Manyar Auto Service.
 
 > **Penting:** dataset proyek adalah data sintetis/simulasi, bukan transaksi aktual bengkel. Insight dan rekomendasi harus divalidasi sebelum digunakan sebagai keputusan operasional.
 
