@@ -81,34 +81,35 @@ USAGE_REQUIRED = {
 # Merah = branding saja (tab, aksen UI). Grafik memakai DARK + abu senada.
 # ============================================================
 
-# Warna utama dashboard
-MAS_RED = "#A78BFA"          # Warna ungu pastel sebagai warna utama
-MAS_RED_DARK = "#8B5CF6"     # Warna ungu lebih gelap untuk aksen
-MAS_RED_SOFT = "#F5F3FF"     # Warna ungu sangat muda untuk latar elemen
-MAS_RED_BORDER = "#DDD6FE"   # Warna garis tepi ungu pastel
+# Warna utama identitas CV Manyar Auto Service
+MAS_RED = "#DC2626"          # Merah utama
+MAS_RED_DARK = "#B91C1C"     # Merah gelap untuk aksen
+MAS_RED_SOFT = "#FFF5F5"     # Merah sangat muda
+MAS_RED_BORDER = "#FECACA"   # Border merah muda
 
-# Warna latar belakang
-BG_PAGE = "#FAF9FF"          # Warna latar belakang halaman
-BG_CARD = "#FFFFFF"          # Warna latar belakang card
-BORDER_LIGHT = "#E9E3F5"     # Warna garis pembatas card
+# Warna latar belakang halaman dan card
+BG_PAGE = "#FAF9FC"          # Background halaman
+BG_CARD = "#FFFFFF"          # Background card
+BORDER_LIGHT = "#E9E5EF"     # Garis pembatas
 
 # Warna teks
-DARK = "#312E45"             # Warna teks utama
-MUTED = "#8B849B"            # Warna teks sekunder
+DARK = "#312E45"             # Teks utama
+MUTED = "#777184"            # Teks sekunder
 
 # Warna grafik
-CH_DARK = DARK               # Warna paling gelap pada grafik
-CH_700 = "#6D5B91"           # Warna ungu tua
-CH_600 = "#8873AC"           # Warna ungu sedang
-CH_500 = "#A78BFA"           # Warna ungu utama
-CH_400 = "#C4B5FD"           # Warna ungu muda
-CH_300 = "#DDD6FE"           # Warna ungu sangat muda
+CH_DARK = "#312E45"          # Warna teks grafik
+CH_700 = "#B91C1C"           # Merah gelap
+CH_600 = "#DC2626"           # Merah utama
+CH_500 = "#E87979"           # Merah lembut
+CH_400 = "#C4B5FD"           # Lavender
+CH_300 = "#DDD6FE"           # Ungu pastel
 
 # Warna tambahan grafik
-CHART_LIGHT = "#E9D5FF"      # Warna lavender muda
-CHART_MID = "#C4B5FD"        # Warna lavender sedang
-CHART_DARK = "#8B5CF6"       # Warna ungu untuk penekanan
-CHART_CRIT = "#F4A7C5"       # Warna pink untuk kondisi kritis
+CHART_LIGHT = "#FBCFE8"      # Pink pastel
+CHART_MID = "#C4B5FD"        # Lavender sedang
+CHART_DARK = "#8B5CF6"       # Ungu untuk aksen
+CHART_CRIT = "#DC2626"       # Merah untuk kondisi kritis
+
 # Target awal MAPE: hanya garis acuan target uji, bukan klaim capaian
 MAPE_TARGET_UJI = 10.0
 
