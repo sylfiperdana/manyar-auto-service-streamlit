@@ -200,6 +200,15 @@ div[data-testid="stPlotlyChart"] {{
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{
+    color: {MUTED} !important;
+}}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
+    color: {DARK} !important;
+}}
+[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] * {{
+    color: {DARK} !important;
+}}
 [data-testid="stSidebar"] {{
     background-color: {BG_CARD};
     border-right: 1px solid {BORDER_LIGHT};
@@ -701,14 +710,15 @@ def chart_layout(fig, height: int = 300):
         font=dict(color=DARK, family="Inter, Arial, sans-serif", size=12),
         title_font=dict(size=14, color=DARK),
         legend_title_text="",
+        legend=dict(font=dict(color=DARK)),
         hoverlabel=dict(bgcolor="white", font_color=DARK, bordercolor=BORDER_LIGHT),
         separators=",.",  # desimal koma, pemisah ribuan titik (format Indonesia)
     )
     axis_title = dict(size=12, color=CH_500)
     fig.update_xaxes(showgrid=False, linecolor=BORDER_LIGHT, automargin=True,
-                     title_font=axis_title, tickfont=dict(size=11))
+                     title_font=axis_title, tickfont=dict(size=11, color=CH_600))
     fig.update_yaxes(gridcolor="#F3F4F6", zeroline=False, automargin=True,
-                     title_font=axis_title, tickfont=dict(size=11))
+                     title_font=axis_title, tickfont=dict(size=11, color=CH_600))
     return fig
 
 
@@ -1780,4 +1790,4 @@ with download_col2:
         mime="text/csv",
         disabled=filtered_usage.empty,
         use_container_width=True,
-    )
+)
