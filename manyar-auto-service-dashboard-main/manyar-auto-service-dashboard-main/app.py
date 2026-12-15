@@ -81,30 +81,34 @@ USAGE_REQUIRED = {
 # Merah = branding saja (tab, aksen UI). Grafik memakai DARK + abu senada.
 # ============================================================
 
-MAS_RED = "#E60000"
-MAS_RED_DARK = "#DC2626"
-MAS_RED_SOFT = "#FEF2F2"
-MAS_RED_BORDER = "#FECACA"
-BG_PAGE = "#F8F9FA"
-BG_CARD = "#FFFFFF"
-BORDER_LIGHT = "#E5E7EB"
-DARK = "#1F2937"
-MUTED = "#6B7280"
+# Warna utama dashboard
+MAS_RED = "#A78BFA"          # Warna ungu pastel sebagai warna utama
+MAS_RED_DARK = "#8B5CF6"     # Warna ungu lebih gelap untuk aksen
+MAS_RED_SOFT = "#F5F3FF"     # Warna ungu sangat muda untuk latar elemen
+MAS_RED_BORDER = "#DDD6FE"   # Warna garis tepi ungu pastel
 
-# Skala warna grafik (satu keluarga: slate/abu kebiruan gelap)
-CH_DARK = DARK          # utama
-CH_700 = "#374151"
-CH_600 = "#4B5563"
-CH_500 = "#6B7280"
-CH_400 = "#9CA3AF"
-CH_300 = "#D1D5DB"
+# Warna latar belakang
+BG_PAGE = "#FAF9FF"          # Warna latar belakang halaman
+BG_CARD = "#FFFFFF"          # Warna latar belakang card
+BORDER_LIGHT = "#E9E3F5"     # Warna garis pembatas card
 
-# Palet grafik: perpaduan dua warna biru ini; merah muda hanya untuk bagian kritis
-CHART_LIGHT = "#BCCDE0"   # batang/irisan biasa, nilai rendah
-CHART_MID = "#869DB9"     # tingkat menengah (campuran keduanya)
-CHART_DARK = "#4F6D92"    # sorotan, nilai utama, garis
-CHART_CRIT = "#EA8F8F"    # merah muda lembut: hanya untuk bagian kritis/minoritas (bukan alert)
+# Warna teks
+DARK = "#312E45"             # Warna teks utama
+MUTED = "#8B849B"            # Warna teks sekunder
 
+# Warna grafik
+CH_DARK = DARK               # Warna paling gelap pada grafik
+CH_700 = "#6D5B91"           # Warna ungu tua
+CH_600 = "#8873AC"           # Warna ungu sedang
+CH_500 = "#A78BFA"           # Warna ungu utama
+CH_400 = "#C4B5FD"           # Warna ungu muda
+CH_300 = "#DDD6FE"           # Warna ungu sangat muda
+
+# Warna tambahan grafik
+CHART_LIGHT = "#E9D5FF"      # Warna lavender muda
+CHART_MID = "#C4B5FD"        # Warna lavender sedang
+CHART_DARK = "#8B5CF6"       # Warna ungu untuk penekanan
+CHART_CRIT = "#F4A7C5"       # Warna pink untuk kondisi kritis
 # Target awal MAPE: hanya garis acuan target uji, bukan klaim capaian
 MAPE_TARGET_UJI = 10.0
 
@@ -120,7 +124,6 @@ BULAN_ID = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "Mei", 6: "Jun",
     7: "Jul", 8: "Agu", 9: "Sep", 10: "Okt", 11: "Nov", 12: "Des",
 }
-
 
 # ============================================================
 # CUSTOM SVG ICONS (SINGLE-LINE AGAR AMAN DI MARKDOWN)
