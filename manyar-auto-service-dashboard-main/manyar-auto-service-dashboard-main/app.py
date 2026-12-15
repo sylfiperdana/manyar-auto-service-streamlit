@@ -81,34 +81,29 @@ USAGE_REQUIRED = {
 # Merah = branding saja (tab, aksen UI). Grafik memakai DARK + abu senada.
 # ============================================================
 
-# Warna utama identitas CV Manyar Auto Service
-MAS_RED = "#DC2626"          # Merah utama
-MAS_RED_DARK = "#B91C1C"     # Merah gelap untuk aksen
-MAS_RED_SOFT = "#FFF5F5"     # Merah sangat muda
-MAS_RED_BORDER = "#FECACA"   # Border merah muda
+MAS_RED = "#E60000"
+MAS_RED_DARK = "#DC2626"
+MAS_RED_SOFT = "#FEF2F2"
+MAS_RED_BORDER = "#FECACA"
+BG_PAGE = "#F8F9FA"
+BG_CARD = "#FFFFFF"
+BORDER_LIGHT = "#E5E7EB"
+DARK = "#1F2937"
+MUTED = "#6B7280"
 
-# Warna latar belakang halaman dan card
-BG_PAGE = "#FAF9FC"          # Background halaman
-BG_CARD = "#FFFFFF"          # Background card
-BORDER_LIGHT = "#E9E5EF"     # Garis pembatas
+# Skala warna grafik (satu keluarga: slate/abu kebiruan gelap)
+CH_DARK = DARK          # utama
+CH_700 = "#374151"
+CH_600 = "#4B5563"
+CH_500 = "#6B7280"
+CH_400 = "#9CA3AF"
+CH_300 = "#D1D5DB"
 
-# Warna teks
-DARK = "#312E45"             # Teks utama
-MUTED = "#777184"            # Teks sekunder
-
-# Warna grafik
-CH_DARK = "#312E45"          # Warna teks grafik
-CH_700 = "#B91C1C"           # Merah gelap
-CH_600 = "#DC2626"           # Merah utama
-CH_500 = "#E87979"           # Merah lembut
-CH_400 = "#C4B5FD"           # Lavender
-CH_300 = "#DDD6FE"           # Ungu pastel
-
-# Warna tambahan grafik
-CHART_LIGHT = "#FBCFE8"      # Pink pastel
-CHART_MID = "#C4B5FD"        # Lavender sedang
-CHART_DARK = "#8B5CF6"       # Ungu untuk aksen
-CHART_CRIT = "#DC2626"       # Merah untuk kondisi kritis
+# Palet grafik: perpaduan dua warna biru ini; merah muda hanya untuk bagian kritis
+CHART_LIGHT = "#BCCDE0"   # batang/irisan biasa, nilai rendah
+CHART_MID = "#869DB9"     # tingkat menengah (campuran keduanya)
+CHART_DARK = "#4F6D92"    # sorotan, nilai utama, garis
+CHART_CRIT = "#EA8F8F"    # merah muda lembut: hanya untuk bagian kritis/minoritas (bukan alert)
 
 # Target awal MAPE: hanya garis acuan target uji, bukan klaim capaian
 MAPE_TARGET_UJI = 10.0
@@ -116,15 +111,12 @@ MAPE_TARGET_UJI = 10.0
 # Batas kekurangan stok (terhadap stok minimum) untuk warna merah pada grafik stok kritis
 STOCK_HIGH_RATIO = 0.5
 
-# Tab Prediksi Durasi (hasil ekspor notebook)
-MODEL_AKHIR = "Logistic Regression"
-RISK_ORDER = ["Tinggi", "Sedang", "Rendah"]
-
 # Singkatan bulan bahasa Indonesia untuk label sumbu X yang seragam
 BULAN_ID = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "Mei", 6: "Jun",
     7: "Jul", 8: "Agu", 9: "Sep", 10: "Okt", 11: "Nov", 12: "Des",
 }
+
 
 # ============================================================
 # CUSTOM SVG ICONS (SINGLE-LINE AGAR AMAN DI MARKDOWN)
@@ -1053,11 +1045,10 @@ metric_card(kpi[5], "Biaya Sparepart", rupiah(total_cost), bench_biaya, help_bia
 # NAVIGASI HALAMAN (TABS GARIS BAWAH MERAH)
 # ============================================================
 
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3 = st.tabs([
     "Ringkasan & Insight",
     "Analisis Operasional",
     "Inventori & Keputusan",
-    "Prediksi Durasi",
 ])
 
 
@@ -1763,313 +1754,6 @@ with tab3:
             use_container_width=True,
         )
 
-
-# ============================================================
-# HALAMAN 4: PREDIKSI DURASI (OUTPUT MODEL DATA MINING)
-# ============================================================
-
-with tab4:
-    pred_raw = load_optional("dashboard_prediksi.csv")
-    imp_raw = load_optional("dashboard_importance.csv")
-    met_raw = load_optional("dashboard_model_metrik.csv")
-    cv_raw = load_optional("dashboard_model_cv.csv")
-
-    if any(x is None for x in (pred_raw, imp_raw, met_raw, cv_raw)):
-        st.info(
-            "File hasil model belum ditemukan. Jalankan sel ekspor di notebook, lalu letakkan "
-            "dashboard_prediksi.csv, dashboard_importance.csv, dashboard_model_metrik.csv, dan "
-            f"dashboard_model_cv.csv di folder `{DATA_DIR.name}/`."
-        )
-    else:
-        met = dict(zip(met_raw["metrik"], met_raw["nilai"]))
-
-        def pct(v) -> str:
-            return f"{angka(v * 100, 2)}%" if pd.notna(v) else "—"
-
-        # Data prediksi mengikuti filter di sidebar
-        pred = pred_raw.copy()
-        pred["tanggal_servis"] = pd.to_datetime(pred["tanggal_servis"], errors="coerce")
-        pred_mask = (
-            pred["tanggal_servis"].dt.date.between(start_date, end_date)
-            & pred["kategori_kerusakan"].astype(str).str.strip().isin(selected_categories)
-            & pred["tingkat_keparahan"].astype(str).str.strip().isin(selected_severities)
-        )
-        pred_f = pred.loc[pred_mask].copy()
-        n_tinggi = int((pred_f["tingkat_risiko"] == "Tinggi").sum())
-
-        section_title("Ringkasan Model Klasifikasi Durasi Servis")
-        batas_q3 = met.get("Batas Q3 data latih (menit)", np.nan)
-        n_uji = met.get("Jumlah data uji", np.nan)
-        st.caption(
-            f"Model akhir: {MODEL_AKHIR}. Servis dilabeli Lama jika durasi pengerjaan melebihi "
-            f"Q3 data latih ({angka(batas_q3, 0)} menit). Ambang ini bukan SLA bengkel. "
-            f"Evaluasi pada data uji ({angka(n_uji, 0)} servis ACC). "
-            "Baseline naif adalah model yang selalu menebak servis Cepat (kelas mayoritas). "
-            "Data bersifat simulasi sehingga skor belum membuktikan performa pada transaksi nyata."
-        )
-
-        # Baseline naif = model yang selalu menebak kelas mayoritas (Cepat)
-        base_row = cv_raw.loc[cv_raw["model"].astype(str).str.lower().str.contains("baseline")]
-
-        def base_cv(kolom: str) -> float:
-            if base_row.empty or kolom not in base_row.columns:
-                return np.nan
-            return float(base_row.iloc[0][kolom])
-
-        b_auc = base_cv("ROC_AUC_CV")
-        b_rec = base_cv("Recall_Lama_CV")
-        b_pre = base_cv("Precision_Lama_CV")
-        b_f1 = base_cv("F1_Lama_CV")
-        target_recall = ref_val("KPI-07", "target")
-
-        bench_auc = f"Baseline naif {pct(b_auc)}" if pd.notna(b_auc) else None
-        bench_pre = f"Baseline naif {pct(b_pre)}" if pd.notna(b_pre) else None
-        bench_f1 = f"Baseline naif {pct(b_f1)}" if pd.notna(b_f1) else None
-        if pd.notna(target_recall) and pd.notna(b_rec):
-            bench_rec = f"Target ≥ {angka(target_recall, 0)}% · baseline {pct(b_rec)}"
-        elif pd.notna(b_rec):
-            bench_rec = f"Baseline naif {pct(b_rec)}"
-        else:
-            bench_rec = None
-        bench_risk = (
-            f"{angka(n_tinggi / len(pred_f) * 100, 1)}% dari servis uji" if len(pred_f) else None
-        )
-
-        mk = st.columns(5)
-        metric_card(
-            mk[0], "Kemampuan Membedakan (ROC-AUC)", pct(met.get("ROC-AUC", np.nan)), bench_auc,
-            "Kemampuan model membedakan servis Cepat dan Lama (data uji). "
-            "Baseline naif selalu menebak Cepat sehingga setara tebakan acak (50%).",
-        )
-        metric_card(
-            mk[1], "Deteksi Servis Lama (Recall)", pct(met.get("Recall kelas Lama", np.nan)), bench_rec,
-            "Persentase servis yang benar-benar Lama dan berhasil terdeteksi model. "
-            "Target KPI-07 ≥ 90%; baseline naif tidak pernah mendeteksi servis Lama (0%).",
-        )
-        metric_card(
-            mk[2], "Ketepatan Peringatan (Precision)", pct(met.get("Precision kelas Lama", np.nan)), bench_pre,
-            "Dari servis yang diprediksi Lama, persentase yang benar-benar Lama.",
-        )
-        metric_card(
-            mk[3], "F1 (Lama)", pct(met.get("F1 kelas Lama", np.nan)), bench_f1,
-            "Keseimbangan precision dan recall untuk kelas Lama.",
-        )
-        metric_card(
-            mk[4], "Risiko Tinggi", f"{angka(n_tinggi)} / {angka(len(pred_f))}", bench_risk,
-            "Servis pada data uji dengan probabilitas Lama ≥ 50%, sesuai filter di sidebar.",
-        )
-        tp, fn, fp, tn = (int(met.get(k, 0)) for k in ("TP", "FN", "FP", "TN"))
-        render_callout(
-            "info",
-            f"<b>Cara membaca:</b> dari {angka(tp + fn)} servis yang benar-benar lama, model mendeteksi "
-            f"{angka(tp)} dan melewatkan {angka(fn)}. Dari {angka(tp + fp)} peringatan “lama”, "
-            f"{angka(tp)} tepat dan {angka(fp)} keliru."
-        )
-
-        # ---------- Faktor penentu dan confusion matrix ----------
-        section_title("Evaluasi Model dan Faktor Penentu")
-        col_imp, col_cm = st.columns([1.3, 1])
-
-        with col_imp:
-            imp_plot = imp_raw.sort_values("penurunan_ROC_AUC_mean", ascending=True).copy()
-            # Nilai sangat kecil/negatif (derau) ditampilkan sebagai 0 agar label tidak menimpa sumbu
-            imp_plot["nilai_plot"] = imp_plot["penurunan_ROC_AUC_mean"].clip(lower=0)
-            label_col = "fitur_label" if "fitur_label" in imp_plot.columns else "fitur"
-            n_imp = len(imp_plot)
-            imp_colors = [
-                CHART_DARK if i >= n_imp - 3 else CHART_LIGHT for i in range(n_imp)
-            ]
-            imp_hi = float(imp_plot["nilai_plot"].max())
-
-            fig_imp = go.Figure(
-                go.Bar(
-                    x=imp_plot["nilai_plot"],
-                    y=imp_plot[label_col],
-                    orientation="h",
-                    marker_color=imp_colors,
-                    text=[angka(v, 4) for v in imp_plot["nilai_plot"]],
-                    textposition="outside",
-                    cliponaxis=False,
-                    customdata=imp_plot[["penurunan_ROC_AUC_mean", "simpangan_baku"]].to_numpy(),
-                    hovertemplate=(
-                        "<b>%{y}</b><br>"
-                        "Penurunan ROC-AUC: %{customdata[0]:.4f}<br>"
-                        "Simpangan baku: %{customdata[1]:.4f}<extra></extra>"
-                    ),
-                )
-            )
-            fig_imp.update_layout(
-                title_text="Faktor yang Paling Menentukan Servis Lama"
-            )
-            fig_imp.update_xaxes(
-                title_text="Pengaruh pada ketepatan prediksi (penurunan ROC-AUC bila faktor diacak)",
-                range=[0, imp_hi * 1.25],
-            )
-            fig_imp.update_yaxes(title_text="Fitur")
-            tickfont=dict(
-                size=14,
-                color="#312E45"
-            ),
-            automargin=True
-            chart_layout(fig_imp, 480)
-            st.plotly_chart(fig_imp, use_container_width=True)
-            
-
-        with col_cm:
-            cm_vals = [
-                [int(met.get("TN", 0)), int(met.get("FP", 0))],
-                [int(met.get("FN", 0)), int(met.get("TP", 0))],
-            ]
-            fig_cm = px.imshow(
-                cm_vals,
-                x=["Prediksi Cepat", "Prediksi Lama"],
-                y=["Aktual Cepat", "Aktual Lama"],
-                text_auto=True,
-                aspect="auto",
-                color_continuous_scale=[CHART_LIGHT, CHART_DARK],
-                title="Confusion Matrix (Data Uji)",
-            )
-            fig_cm.update_coloraxes(showscale=False)
-            chart_layout(fig_cm, 340)
-            st.plotly_chart(fig_cm, use_container_width=True)
-
-        st.caption(
-            "Tiga fitur teratas disorot gelap. Nilai nol atau negatif sangat kecil (derau) ditampilkan 0. "
-            "Permutation importance menunjukkan kontribusi prediktif pada model dan data uji ini, "
-            "bukan hubungan sebab-akibat."
-        )
-
-        # ---------- Perbandingan model ----------
-        section_title("Perbandingan Model (Stratified 5-Fold CV, Data Latih)")
-        cv_tbl = cv_raw.rename(
-            columns={
-                "model": "Model",
-                "ROC_AUC_CV": "ROC-AUC",
-                "F1_Lama_CV": "F1 (Lama)",
-                "Recall_Lama_CV": "Recall (Lama)",
-                "Precision_Lama_CV": "Precision (Lama)",
-            }
-        )
-        cv_tbl["Dipilih"] = np.where(cv_tbl["Model"] == MODEL_AKHIR, "✓", "")
-        st.dataframe(
-            cv_tbl,
-            hide_index=True,
-            use_container_width=True,
-            column_config={
-                "ROC-AUC": st.column_config.NumberColumn(format="%.4f"),
-                "F1 (Lama)": st.column_config.NumberColumn(format="%.4f"),
-                "Recall (Lama)": st.column_config.NumberColumn(format="%.4f"),
-                "Precision (Lama)": st.column_config.NumberColumn(format="%.4f"),
-            },
-        )
-
-        # ---------- Servis berisiko Lama ----------
-        section_title("Servis dengan Risiko Durasi Lama")
-        if pred_f.empty:
-            st.info("Tidak ada servis data uji yang sesuai dengan filter saat ini.")
-        else:
-            # Filter tabel di atas kedua kartu agar puncaknya rata
-            flt_col, _ = st.columns([1.2, 2])
-            with flt_col:
-                risk_pick = st.multiselect(
-                    "Tingkat risiko yang ditampilkan di tabel",
-                    options=RISK_ORDER,
-                    default=["Tinggi", "Sedang"],
-                )
-
-            col_risk, col_list = st.columns([0.85, 1.75])
-
-            with col_risk:
-                risk_counts = (
-                    pred_f["tingkat_risiko"]
-                    .value_counts()
-                    .reindex(RISK_ORDER, fill_value=0)
-                    .rename_axis("tingkat")
-                    .reset_index(name="jumlah")
-                )
-                fig_risk = px.pie(
-                    risk_counts,
-                    names="tingkat",
-                    values="jumlah",
-                    hole=0.62,
-                    title="Sebaran Tingkat Risiko (Data Uji)",
-                    color="tingkat",
-                    color_discrete_map={
-                        "Tinggi": CHART_CRIT,
-                        "Sedang": CHART_MID,
-                        "Rendah": CHART_DARK,
-                    },
-                )
-                fig_risk.update_traces(
-                    textposition="inside",
-                    textinfo="percent",
-                    insidetextorientation="horizontal",
-                    sort=False,
-                )
-                chart_layout(fig_risk, 360)
-                fig_risk.update_layout(
-                    margin=dict(l=10, r=24, t=42, b=36),
-                    legend=dict(orientation="h", yanchor="top", y=-0.02, xanchor="center", x=0.5),
-                    annotations=[
-                        dict(
-                            text=f"<b>{angka(len(pred_f))}</b><br>servis",
-                            x=0.5,
-                            y=0.5,
-                            showarrow=False,
-                            font=dict(size=14, color=DARK),
-                        )
-                    ],
-                )
-                st.plotly_chart(fig_risk, use_container_width=True)
-
-            with col_list:
-                tbl = (
-                    pred_f.loc[pred_f["tingkat_risiko"].isin(risk_pick)]
-                    .sort_values("prob_lama", ascending=False)
-                    .head(300)
-                )
-                tbl_show = pd.DataFrame(
-                    {
-                        "ID Servis": tbl["id_servis"],
-                        "Tanggal": tbl["tanggal_servis"].dt.strftime("%d/%m/%Y"),
-                        "Kategori": tbl["kategori_kerusakan"],
-                        "Keparahan": tbl["tingkat_keparahan"],
-                        "Probabilitas Lama (%)": tbl["prob_lama"] * 100,
-                        "Tingkat Risiko": tbl["tingkat_risiko"],
-                        "Aktual": tbl["aktual"],
-                        "Durasi (mnt)": tbl["durasi_pengerjaan_menit"],
-                    }
-                )
-                risk_style = {
-                    "Tinggi": f"background-color: {CHART_CRIT}; color: {DARK}",
-                    "Sedang": f"background-color: {CHART_MID}; color: {DARK}",
-                    "Rendah": f"background-color: {CHART_DARK}; color: #FFFFFF",
-                }
-                _styler = tbl_show.style
-                _apply = _styler.map if hasattr(_styler, "map") else _styler.applymap
-                styled = _apply(lambda v: risk_style.get(v, ""), subset=["Tingkat Risiko"])
-                st.dataframe(
-                    styled,
-                    hide_index=True,
-                    use_container_width=True,
-                    height=360,
-                    column_config={
-                        "ID Servis": st.column_config.TextColumn(width="small"),
-                        "Tanggal": st.column_config.TextColumn(width="small"),
-                        "Keparahan": st.column_config.TextColumn(width="small"),
-                        "Probabilitas Lama (%)": st.column_config.NumberColumn(format="%.1f", width="small"),
-                        "Tingkat Risiko": st.column_config.TextColumn(width="small"),
-                        "Aktual": st.column_config.TextColumn(width="small"),
-                        "Durasi (mnt)": st.column_config.NumberColumn(format="%.0f", width="small"),
-                    },
-                )
-
-            st.caption(
-                "Tingkat risiko dari probabilitas Lama: Tinggi ≥ 50% (sama dengan batas keputusan model), "
-                "Sedang 25% sampai < 50%, Rendah < 25%. Ambang tampilan ini bukan standar bengkel. "
-                "Skor hanya dihitung untuk data uji, bukan seluruh servis. Hasil dipakai sebagai "
-                "peringatan awal estimasi, bukan kepastian durasi."
-            )
 
 # ============================================================
 # DOWNLOAD DATA TERFILTER DAN FOOTER
