@@ -1906,8 +1906,12 @@ with tab4:
                 range=[0, imp_hi * 1.25],
             )
             fig_imp.update_yaxes(title_text="Fitur")
-            chart_layout(fig_imp, 340)
+            tickfont=dict(
+                size=14,
+                color="#312E45"
+            chart_layout(fig_imp, 480)
             st.plotly_chart(fig_imp, use_container_width=True)
+            
 
         with col_cm:
             cm_vals = [
