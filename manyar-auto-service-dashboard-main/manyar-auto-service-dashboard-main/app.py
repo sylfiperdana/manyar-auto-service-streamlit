@@ -1909,6 +1909,8 @@ with tab4:
             tickfont=dict(
                 size=14,
                 color="#312E45"
+            ),
+            automargin=True
             chart_layout(fig_imp, 480)
             st.plotly_chart(fig_imp, use_container_width=True)
             
