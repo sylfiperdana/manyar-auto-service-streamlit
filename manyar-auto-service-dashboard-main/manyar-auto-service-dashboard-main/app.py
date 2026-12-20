@@ -111,6 +111,9 @@ MAPE_TARGET_UJI = 10.0
 # Batas kekurangan stok (terhadap stok minimum) untuk warna merah pada grafik stok kritis
 STOCK_HIGH_RATIO = 0.5
 
+# Label angka pada grafik garis biaya hanya ditampilkan bila jumlah bulan tidak terlalu banyak
+MAX_BULAN_LABEL = 12
+
 # Singkatan bulan bahasa Indonesia untuk label sumbu X yang seragam
 BULAN_ID = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "Mei", 6: "Jun",
@@ -913,7 +916,6 @@ header_html = (
     f'<div class="subtitle">Monitoring performa servis, akurasi estimasi pengerjaan, biaya sparepart, dan stok inventori.</div>'
     f'</div></div>'
     f'<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">'
-    f'<span class="sim-badge">Data simulasi</span>'
     f'<span class="status-badge"><span class="status-dot"></span>'
     f'Periode: {start_date.strftime("%d/%m/%Y")} – {end_date.strftime("%d/%m/%Y")} ({jumlah_terfilter_str} servis)'
     f'</span></div></div>'
@@ -1018,6 +1020,19 @@ if bench_on and pd.notna(biaya_hi):
         "(rata-rata bulanan + 2 simpangan baku)."
     )
 
+# Tooltip kartu "Selisih Estimasi Waktu": angka mengikuti filter (tidak ditulis manual)
+mape_txt = f"{angka(mape, 2)}%" if pd.notna(mape) else "—"
+if pd.notna(mape):
+    help_mape = (
+        f"Rata-rata estimasi meleset {mape_txt} dari waktu pengerjaan sebenarnya (MAPE). "
+    )
+else:
+    help_mape = "Belum ada servis ACC dengan estimasi dan durasi aktual yang valid pada filter ini. "
+help_mape += (
+    "Dihitung dari kolom estimasi pada dataset operasional, bukan dari model estimasi tim. "
+    "Target awal MAPE < 10% adalah target uji untuk pemantauan berkala pada operasional bengkel."
+)
+
 kpi_box = st.container(key="kpi_row")
 kpi = kpi_box.columns(6)
 metric_card(kpi[0], "Total Servis", angka(total_servis), bench_servis, help_servis)
@@ -1034,11 +1049,9 @@ metric_card(
 metric_card(
     kpi[3],
     "Selisih Estimasi Waktu",
-    f"{angka(mape, 2)}%" if pd.notna(mape) else "—",
+    mape_txt,
     bench_mape,
-    "Rata-rata estimasi meleset 7,58% dari waktu pengerjaan sebenarnya. "
-    "Target awal MAPE < 10% adalah target uji, bukan klaim capaian saat ini; "
-    "evaluasi dilakukan pada transaksi riil.",
+    help_mape,
 )
 metric_card(
     kpi[4],
@@ -1123,6 +1136,7 @@ with tab1:
                 type="category",
                 categoryorder="array",
                 categoryarray=monthly["bulan_label"].tolist(),
+                tickangle=-45 if len(monthly) > 12 else 0,
             )
             # Sumbu Y dipotong (grafik garis) agar variasi bulanan terbaca
             y_lo = int(np.floor(monthly["servis_acc"].min() * 0.85 / 100) * 100)
@@ -1412,7 +1426,7 @@ with tab2:
                     ].to_numpy(),
                     hovertemplate=(
                         "<b>%{y}</b><br>"
-                        "MAPE: %{x:.2f}%<br>"
+                        "Rata-rata meleset: %{x:.2f}%<br>"
                         "Jumlah servis: %{customdata[0]:,.0f}<br>"
                         "Rata-rata estimasi: %{customdata[1]:.1f} mnt<br>"
                         "Rata-rata aktual: %{customdata[2]:.1f} mnt<extra></extra>"
@@ -1432,7 +1446,7 @@ with tab2:
                 title_text="Selisih Estimasi Waktu per Kategori Kerusakan"
             )
             fig_mape.update_xaxes(
-                title_text="MAPE (%)",
+                title_text="Rata-rata meleset dari waktu sebenarnya (%)",
                 range=[0, mape_max * 1.2],
             )
             fig_mape.update_yaxes(title_text="Kategori Kerusakan")
@@ -1440,9 +1454,9 @@ with tab2:
             fig_mape.update_layout(margin=dict(l=10, r=24, t=58, b=10))
             st.plotly_chart(fig_mape, use_container_width=True)
             st.caption(
-                "MAPE per kategori dihitung dari servis ACC yang memiliki durasi aktual dan estimasi valid. "
-                "Garis putus-putus menandai target awal MAPE < 10% sebagai target uji, bukan klaim capaian saat ini; "
-                "evaluasi dilakukan pada transaksi riil."
+                "Selisih estimasi (MAPE) per kategori dihitung dari servis ACC yang memiliki durasi aktual dan estimasi valid, "
+                "memakai kolom estimasi pada dataset operasional, bukan model estimasi tim. "
+                "Garis putus-putus menandai target awal MAPE < 10% sebagai target uji untuk pemantauan berkala pada operasional bengkel."
             )
         else:
             st.info("Belum tersedia data estimasi dan durasi ACC untuk evaluasi.")
@@ -1468,7 +1482,7 @@ with tab2:
                 usage_by_month["biaya_juta"] = usage_by_month["total_biaya"] / 1_000_000
                 usage_by_month["label_juta"] = usage_by_month["total_biaya"].apply(juta_label)
 
-                # Sorot bulan dengan biaya tertinggi, sisanya abu muda
+                # Sorot bulan dengan biaya tertinggi, sisanya biru muda
                 peak_cost = usage_by_month["total_biaya"].max()
                 point_colors = [
                     CHART_DARK if v == peak_cost else CHART_LIGHT
@@ -1479,11 +1493,14 @@ with tab2:
                     for v in usage_by_month["total_biaya"]
                 ]
 
+                # Label angka hanya bila bulan tidak terlalu banyak (hindari tumpang tindih)
+                show_labels = len(usage_by_month) <= MAX_BULAN_LABEL
+
                 cost_fig = go.Figure(
                     go.Scatter(
                         x=usage_by_month["bulan_label"],
                         y=usage_by_month["biaya_juta"],
-                        mode="lines+markers",
+                        mode="lines+markers+text" if show_labels else "lines+markers",
                         text=usage_by_month["label_juta"],
                         textposition="top center",
                         cliponaxis=False,
@@ -1499,6 +1516,7 @@ with tab2:
                     type="category",
                     categoryorder="array",
                     categoryarray=usage_by_month["bulan_label"].tolist(),
+                    tickangle=-45 if len(usage_by_month) > 12 else 0,
                 )
                 y_min = usage_by_month["biaya_juta"].min()
                 y_max = usage_by_month["biaya_juta"].max()
@@ -1509,6 +1527,7 @@ with tab2:
                 )
                 chart_layout(cost_fig, 300)
                 st.plotly_chart(cost_fig, use_container_width=True)
+                st.caption("Sumbu Y tidak dimulai dari nol agar perubahan antarbulan terlihat.")
 
             with col_u2:
                 top_parts = (
@@ -1790,4 +1809,4 @@ with download_col2:
         mime="text/csv",
         disabled=filtered_usage.empty,
         use_container_width=True,
-)
+    )
