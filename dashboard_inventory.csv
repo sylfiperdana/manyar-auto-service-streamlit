@@ -1,0 +1,22 @@
+kode_sparepart,nama_sparepart,kategori_sparepart,stok_awal,stok_masuk,stok_keluar,stok_akhir,stok_minimum,kritis
+OLI-MPX2-1L,Oli Mesin 10W-40 1L,Pelumas,38,4671,4679,30,6,False
+FLT-OLI-AVZ,Filter Oli Standar,Mesin,27,838,859,6,8,True
+FLT-UDR-TYT,Filter Udara Mesin,Mesin,58,809,838,29,12,False
+KMP-REM-DPN,Kampas Rem Depan,Rem,31,669,689,11,13,True
+KMP-REM-BLK,Kampas Rem Belakang,Rem,32,678,707,3,8,True
+BSI-IRID-01,Busi Iridium Set,Kelistrikan,36,513,525,24,8,False
+AKI-GS-35AH,Aki Kering 12V 35Ah,Kelistrikan,17,481,489,9,9,True
+SHK-DPN-SET,Shockbreaker Depan Set,Kaki-kaki,30,474,470,34,4,False
+BJT-DPN-01,Ball Joint,Kaki-kaki,44,580,618,6,9,True
+TRD-ROD-01,Tie Rod,Kaki-kaki,26,781,786,21,9,False
+FRN-R134A-1,Freon AC R134a Kaleng,AC,18,1155,1131,42,6,False
+FLR-AC-CAB,Filter Kabin AC,AC,40,688,719,9,10,True
+VBLT-6PK-01,V-Belt Alternator,Mesin,17,347,344,20,5,False
+KPL-SET-01,Kopling,Transmisi,15,670,642,43,4,False
+OLI-TRX-1L,Oli Transmisi,Transmisi,16,1919,1921,14,8,False
+CLT-RAD-1L,Air Radiator Coolant 1L,Mesin,60,471,507,24,10,False
+WPM-STD-01,Water Pump,Mesin,51,225,258,18,12,False
+BRG-RDA-01,Bearing Roda,Kaki-kaki,16,956,962,10,5,False
+SKR-STD-01,Sekring,Kelistrikan,53,1080,1114,19,4,False
+LMP-DPN-H4,Lampu Depan,Kelistrikan,29,866,873,22,4,False
+MNY-REM-DT4,Minyak Rem DOT 4 300ml,Rem,35,283,286,32,8,False
